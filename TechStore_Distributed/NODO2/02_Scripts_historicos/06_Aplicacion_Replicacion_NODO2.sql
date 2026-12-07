@@ -1,0 +1,365 @@
+SET SQLBLANKLINES ON
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+SET SERVEROUTPUT ON
+SET LINESIZE 200
+SET PAGESIZE 100
+
+ALTER SESSION SET CONTAINER=FREEPDB1;
+ALTER SESSION SET CURRENT_SCHEMA=TECHSTORE;
+
+PROMPT ===== APLICACION DE CATEGORIAS =====
+
+CREATE OR REPLACE PROCEDURE TECHSTORE.SP_APLICAR_CATEGORIAS (
+    P_OPERACION IN VARCHAR2,
+    P_ID_REGISTRO IN NUMBER,
+    P_DATOS IN VARCHAR2
+)
+AS
+    V_NOMBRE VARCHAR2(80);
+BEGIN
+    IF P_OPERACION IN ('INSERT','UPDATE') THEN
+
+        SELECT JSON_VALUE(
+            P_DATOS,
+            '$.NOMBRE'
+            RETURNING VARCHAR2(80)
+            ERROR ON ERROR
+        )
+        INTO V_NOMBRE
+        FROM DUAL;
+
+        MERGE INTO CATEGORIAS C
+        USING (
+            SELECT P_ID_REGISTRO AS ID_CATEGORIA,
+                   V_NOMBRE AS NOMBRE
+            FROM DUAL
+        ) D
+        ON (C.ID_CATEGORIA = D.ID_CATEGORIA)
+        WHEN MATCHED THEN
+            UPDATE SET C.NOMBRE = D.NOMBRE
+        WHEN NOT MATCHED THEN
+            INSERT (ID_CATEGORIA,NOMBRE)
+            VALUES (D.ID_CATEGORIA,D.NOMBRE);
+
+    ELSIF P_OPERACION = 'DELETE' THEN
+
+        DELETE FROM CATEGORIAS
+        WHERE ID_CATEGORIA = P_ID_REGISTRO;
+
+    ELSE
+        RAISE_APPLICATION_ERROR(
+            -20040,
+            'Operacion de replicacion no valida.'
+        );
+    END IF;
+END;
+/
+
+SHOW ERRORS PROCEDURE TECHSTORE.SP_APLICAR_CATEGORIAS
+
+PROMPT ===== APLICACION DE PROVEEDORES =====
+
+CREATE OR REPLACE PROCEDURE TECHSTORE.SP_APLICAR_PROVEEDORES (
+    P_OPERACION IN VARCHAR2,
+    P_ID_REGISTRO IN NUMBER,
+    P_DATOS IN VARCHAR2
+)
+AS
+    V_NOMBRE VARCHAR2(100);
+    V_TELEFONO VARCHAR2(20);
+    V_CORREO VARCHAR2(120);
+BEGIN
+    IF P_OPERACION IN ('INSERT','UPDATE') THEN
+
+        SELECT
+            JSON_VALUE(
+                P_DATOS,'$.NOMBRE'
+                RETURNING VARCHAR2(100)
+                ERROR ON ERROR
+            ),
+            JSON_VALUE(
+                P_DATOS,'$.TELEFONO'
+                RETURNING VARCHAR2(20)
+                ERROR ON ERROR
+            ),
+            JSON_VALUE(
+                P_DATOS,'$.CORREO'
+                RETURNING VARCHAR2(120)
+                ERROR ON ERROR
+            )
+        INTO V_NOMBRE,V_TELEFONO,V_CORREO
+        FROM DUAL;
+
+        MERGE INTO PROVEEDORES P
+        USING (
+            SELECT
+                P_ID_REGISTRO AS ID_PROVEEDOR,
+                V_NOMBRE AS NOMBRE,
+                V_TELEFONO AS TELEFONO,
+                V_CORREO AS CORREO
+            FROM DUAL
+        ) D
+        ON (P.ID_PROVEEDOR = D.ID_PROVEEDOR)
+        WHEN MATCHED THEN
+            UPDATE SET
+                P.NOMBRE = D.NOMBRE,
+                P.TELEFONO = D.TELEFONO,
+                P.CORREO = D.CORREO
+        WHEN NOT MATCHED THEN
+            INSERT (
+                ID_PROVEEDOR,NOMBRE,TELEFONO,CORREO
+            )
+            VALUES (
+                D.ID_PROVEEDOR,D.NOMBRE,
+                D.TELEFONO,D.CORREO
+            );
+
+    ELSIF P_OPERACION = 'DELETE' THEN
+
+        DELETE FROM PROVEEDORES
+        WHERE ID_PROVEEDOR = P_ID_REGISTRO;
+
+    ELSE
+        RAISE_APPLICATION_ERROR(
+            -20041,
+            'Operacion de replicacion no valida.'
+        );
+    END IF;
+END;
+/
+
+SHOW ERRORS PROCEDURE TECHSTORE.SP_APLICAR_PROVEEDORES
+
+PROMPT ===== APLICACION DE SUCURSALES =====
+
+CREATE OR REPLACE PROCEDURE TECHSTORE.SP_APLICAR_SUCURSALES (
+    P_OPERACION IN VARCHAR2,
+    P_ID_REGISTRO IN NUMBER,
+    P_DATOS_NUEVOS IN CLOB
+)
+AS
+BEGIN
+    IF P_OPERACION IN ('INSERT','UPDATE') THEN
+
+        MERGE INTO SUCURSALES S
+        USING (
+            SELECT
+                JSON_VALUE(
+                    P_DATOS_NUEVOS,
+                    '$.ID_SUCURSAL' RETURNING NUMBER
+                ) AS ID_SUCURSAL,
+                JSON_VALUE(
+                    P_DATOS_NUEVOS,'$.NOMBRE'
+                ) AS NOMBRE,
+                JSON_VALUE(
+                    P_DATOS_NUEVOS,'$.CIUDAD'
+                ) AS CIUDAD
+            FROM DUAL
+        ) D
+        ON (S.ID_SUCURSAL = D.ID_SUCURSAL)
+        WHEN MATCHED THEN
+            UPDATE SET
+                S.NOMBRE = D.NOMBRE,
+                S.CIUDAD = D.CIUDAD
+        WHEN NOT MATCHED THEN
+            INSERT (ID_SUCURSAL,NOMBRE,CIUDAD)
+            VALUES (D.ID_SUCURSAL,D.NOMBRE,D.CIUDAD);
+
+    ELSIF P_OPERACION = 'DELETE' THEN
+
+        DELETE FROM SUCURSALES
+        WHERE ID_SUCURSAL = P_ID_REGISTRO;
+
+    ELSE
+        RAISE_APPLICATION_ERROR(
+            -20042,
+            'Operacion de replicacion no valida.'
+        );
+    END IF;
+END;
+/
+
+SHOW ERRORS PROCEDURE TECHSTORE.SP_APLICAR_SUCURSALES
+
+PROMPT ===== APLICACION DE PRODUCTOS =====
+
+CREATE OR REPLACE PROCEDURE TECHSTORE.SP_APLICAR_PRODUCTOS (
+    P_OPERACION IN VARCHAR2,
+    P_ID_REGISTRO IN NUMBER,
+    P_DATOS_NUEVOS IN CLOB
+)
+AS
+BEGIN
+    IF P_OPERACION IN ('INSERT','UPDATE') THEN
+
+        MERGE INTO PRODUCTOS P
+        USING (
+            SELECT
+                JSON_VALUE(
+                    P_DATOS_NUEVOS,
+                    '$.ID_PRODUCTO' RETURNING NUMBER
+                ) AS ID_PRODUCTO,
+                JSON_VALUE(
+                    P_DATOS_NUEVOS,
+                    '$.ID_CATEGORIA' RETURNING NUMBER
+                ) AS ID_CATEGORIA,
+                JSON_VALUE(
+                    P_DATOS_NUEVOS,
+                    '$.ID_PROVEEDOR' RETURNING NUMBER
+                ) AS ID_PROVEEDOR,
+                JSON_VALUE(
+                    P_DATOS_NUEVOS,'$.NOMBRE'
+                ) AS NOMBRE,
+                JSON_VALUE(
+                    P_DATOS_NUEVOS,
+                    '$.PRECIO' RETURNING NUMBER
+                ) AS PRECIO
+            FROM DUAL
+        ) D
+        ON (P.ID_PRODUCTO = D.ID_PRODUCTO)
+        WHEN MATCHED THEN
+            UPDATE SET
+                P.ID_CATEGORIA = D.ID_CATEGORIA,
+                P.ID_PROVEEDOR = D.ID_PROVEEDOR,
+                P.NOMBRE = D.NOMBRE,
+                P.PRECIO = D.PRECIO
+        WHEN NOT MATCHED THEN
+            INSERT (
+                ID_PRODUCTO,
+                ID_CATEGORIA,
+                ID_PROVEEDOR,
+                NOMBRE,
+                PRECIO
+            )
+            VALUES (
+                D.ID_PRODUCTO,
+                D.ID_CATEGORIA,
+                D.ID_PROVEEDOR,
+                D.NOMBRE,
+                D.PRECIO
+            );
+
+    ELSIF P_OPERACION = 'DELETE' THEN
+
+        DELETE FROM PRODUCTOS
+        WHERE ID_PRODUCTO = P_ID_REGISTRO;
+
+    ELSE
+        RAISE_APPLICATION_ERROR(
+            -20043,
+            'Operacion de replicacion no valida.'
+        );
+    END IF;
+END;
+/
+
+SHOW ERRORS PROCEDURE TECHSTORE.SP_APLICAR_PRODUCTOS
+
+PROMPT ===== PROCEDIMIENTO GENERAL =====
+
+CREATE OR REPLACE PROCEDURE TECHSTORE.SP_APLICAR_REPLICACION (
+    P_TABLA IN VARCHAR2,
+    P_OPERACION IN VARCHAR2,
+    P_ID_REGISTRO IN NUMBER,
+    P_DATOS_NUEVOS IN CLOB
+)
+AS
+BEGIN
+
+    PKG_CONTROL_REPL.ACTIVAR;
+
+    CASE UPPER(P_TABLA)
+
+        WHEN 'CATEGORIAS' THEN
+            SP_APLICAR_CATEGORIAS(
+                P_OPERACION,
+                P_ID_REGISTRO,
+                P_DATOS_NUEVOS
+            );
+
+        WHEN 'PROVEEDORES' THEN
+            SP_APLICAR_PROVEEDORES(
+                P_OPERACION,
+                P_ID_REGISTRO,
+                P_DATOS_NUEVOS
+            );
+
+        WHEN 'SUCURSALES' THEN
+            SP_APLICAR_SUCURSALES(
+                P_OPERACION,
+                P_ID_REGISTRO,
+                P_DATOS_NUEVOS
+            );
+
+        WHEN 'PRODUCTOS' THEN
+            SP_APLICAR_PRODUCTOS(
+                P_OPERACION,
+                P_ID_REGISTRO,
+                P_DATOS_NUEVOS
+            );
+
+        ELSE
+            RAISE_APPLICATION_ERROR(
+                -20044,
+                'Tabla no autorizada para replicacion.'
+            );
+
+    END CASE;
+
+    PKG_CONTROL_REPL.DESACTIVAR;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        PKG_CONTROL_REPL.DESACTIVAR;
+        RAISE;
+END;
+/
+
+SHOW ERRORS PROCEDURE TECHSTORE.SP_APLICAR_REPLICACION
+
+PROMPT ===== VERIFICACION DE PROCEDIMIENTOS =====
+
+COLUMN OBJECT_NAME FORMAT A35
+COLUMN STATUS FORMAT A12
+
+SELECT OBJECT_NAME,STATUS
+FROM DBA_OBJECTS
+WHERE OWNER = 'TECHSTORE'
+AND OBJECT_TYPE = 'PROCEDURE'
+AND OBJECT_NAME IN (
+    'SP_APLICAR_CATEGORIAS',
+    'SP_APLICAR_PROVEEDORES',
+    'SP_APLICAR_SUCURSALES',
+    'SP_APLICAR_PRODUCTOS',
+    'SP_APLICAR_REPLICACION'
+)
+ORDER BY OBJECT_NAME;
+
+DECLARE
+    V_TOTAL NUMBER;
+BEGIN
+    SELECT COUNT(*) INTO V_TOTAL
+    FROM DBA_OBJECTS
+    WHERE OWNER = 'TECHSTORE'
+    AND OBJECT_TYPE = 'PROCEDURE'
+    AND OBJECT_NAME IN (
+        'SP_APLICAR_CATEGORIAS',
+        'SP_APLICAR_PROVEEDORES',
+        'SP_APLICAR_SUCURSALES',
+        'SP_APLICAR_PRODUCTOS',
+        'SP_APLICAR_REPLICACION'
+    )
+    AND STATUS = 'VALID';
+
+    IF V_TOTAL <> 5 THEN
+        RAISE_APPLICATION_ERROR(
+            -20002,
+            'Procedimientos faltantes o invalidos.'
+        );
+    END IF;
+END;
+/
+
+PROMPT ===== FIN DEL BLOQUE 6 =====
+
+EXIT;

@@ -1,0 +1,478 @@
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+
+ALTER SESSION SET CONTAINER=ORCLPDB1;
+ALTER SESSION SET CURRENT_SCHEMA=TECHSTORE;
+
+SET SERVEROUTPUT ON
+
+PROMPT === CONFIRMAR RESOLUCION ===
+
+CREATE OR REPLACE PROCEDURE SP_CONFIRMAR_RESOLUCION (
+    P_ID_EVENTO IN NUMBER,
+    P_NODO_DESTINO IN NUMBER,
+    P_DECISION IN VARCHAR2
+) AS
+    V_ESTADO VARCHAR2(15);
+    V_DECISION VARCHAR2(10);
+BEGIN
+    V_DECISION := UPPER(TRIM(P_DECISION));
+
+    IF P_NODO_DESTINO IS NULL
+       OR P_NODO_DESTINO NOT IN (1,2) THEN
+        RAISE_APPLICATION_ERROR(
+            -20070,'Nodo destino no autorizado.'
+        );
+    END IF;
+
+    IF V_DECISION IS NULL
+       OR V_DECISION NOT IN ('LOCAL','REMOTO') THEN
+        RAISE_APPLICATION_ERROR(
+            -20071,'Decision no valida.'
+        );
+    END IF;
+
+    SELECT ESTADO
+    INTO V_ESTADO
+    FROM CONTROL_REPLICACION
+    WHERE ID_EVENTO = P_ID_EVENTO
+    AND NODO_DESTINO = P_NODO_DESTINO
+    FOR UPDATE;
+
+    IF V_ESTADO = 'RESUELTO' THEN
+        RETURN;
+    END IF;
+
+    IF V_ESTADO <> 'CONFLICTO' THEN
+        RAISE_APPLICATION_ERROR(
+            -20072,'El evento no esta en conflicto.'
+        );
+    END IF;
+
+    UPDATE CONTROL_REPLICACION
+    SET ESTADO = 'RESUELTO',
+        ULTIMO_INTENTO = SYSTIMESTAMP,
+        MENSAJE_ERROR = 'Resolucion: ' || V_DECISION
+    WHERE ID_EVENTO = P_ID_EVENTO
+    AND NODO_DESTINO = P_NODO_DESTINO;
+
+    INSERT INTO BITACORA_REPLICACION (
+        ID_EVENTO,
+        NODO_DESTINO,
+        RESULTADO,
+        MENSAJE
+    ) VALUES (
+        P_ID_EVENTO,
+        P_NODO_DESTINO,
+        'RESUELTO',
+        'Resolucion confirmada: ' || V_DECISION
+    );
+END;
+/
+
+PROMPT === NOTIFICAR RESOLUCION ===
+
+CREATE OR REPLACE PROCEDURE SP_NOTIFICAR_RESOLUCION (
+    P_ID_EVENTO IN NUMBER,
+    P_NODO_ORIGEN IN NUMBER,
+    P_DECISION IN VARCHAR2
+) AS
+    V_DECISION VARCHAR2(10);
+BEGIN
+    V_DECISION := UPPER(TRIM(P_DECISION));
+
+    IF V_DECISION IS NULL
+       OR V_DECISION NOT IN ('LOCAL','REMOTO') THEN
+        RAISE_APPLICATION_ERROR(
+            -20073,'Decision no valida.'
+        );
+    END IF;
+
+    IF P_NODO_ORIGEN = 1 THEN
+
+        EXECUTE IMMEDIATE
+            'BEGIN
+                TECHSTORE.SP_CONFIRMAR_RESOLUCION@LINK_NODE1(
+                    :1,:2,:3
+                );
+             END;'
+        USING IN P_ID_EVENTO,
+              IN 3,
+              IN V_DECISION;
+
+    ELSIF P_NODO_ORIGEN = 2 THEN
+
+        EXECUTE IMMEDIATE
+            'BEGIN
+                TECHSTORE.SP_CONFIRMAR_RESOLUCION@LINK_NODE2(
+                    :1,:2,:3
+                );
+             END;'
+        USING IN P_ID_EVENTO,
+              IN 3,
+              IN V_DECISION;
+
+    ELSE
+        RAISE_APPLICATION_ERROR(
+            -20074,'Nodo origen no autorizado.'
+        );
+    END IF;
+END;
+/
+
+PROMPT === REGISTRAR DECISION DE CONFLICTO ===
+
+CREATE OR REPLACE PROCEDURE SP_RESOLVER_CONFLICTO (
+    P_ID_CONFLICTO IN NUMBER,
+    P_DECISION IN VARCHAR2
+) AS
+    V_DECISION VARCHAR2(10);
+    V_ESTADO VARCHAR2(15);
+    V_TABLA VARCHAR2(30);
+    V_ID_REGISTRO NUMBER;
+    V_DATOS_LOCALES CLOB;
+    V_DATOS_ACTUALES CLOB;
+BEGIN
+    SAVEPOINT INICIO_RESOLUCION;
+
+    V_DECISION := UPPER(TRIM(P_DECISION));
+
+    IF V_DECISION IS NULL
+       OR V_DECISION NOT IN ('LOCAL','REMOTO') THEN
+        RAISE_APPLICATION_ERROR(
+            -20075,'Decision no valida.'
+        );
+    END IF;
+
+    SELECT ESTADO,
+           TABLA_ORIGEN,
+           ID_REGISTRO,
+           DATOS_LOCALES
+    INTO V_ESTADO,
+         V_TABLA,
+         V_ID_REGISTRO,
+         V_DATOS_LOCALES
+    FROM CONFLICTOS_REPLICACION
+    WHERE ID_CONFLICTO = P_ID_CONFLICTO
+    FOR UPDATE;
+
+    IF V_ESTADO <> 'PENDIENTE' THEN
+        RAISE_APPLICATION_ERROR(
+            -20076,'El conflicto no esta pendiente.'
+        );
+    END IF;
+
+    V_DATOS_ACTUALES :=
+        FN_OBTENER_DATOS_LOCALES(
+            V_TABLA,
+            V_ID_REGISTRO
+        );
+
+    IF NVL(FN_DATOS_IGUALES(
+        V_DATOS_LOCALES,
+        V_DATOS_ACTUALES
+    ),0) <> 1 THEN
+        RAISE_APPLICATION_ERROR(
+            -20077,'Los datos locales han cambiado.'
+        );
+    END IF;
+
+    UPDATE CONFLICTOS_REPLICACION
+    SET RESOLUCION =
+        'DECISION: ' || V_DECISION ||
+        '. RECONCILIACION DISTRIBUIDA PENDIENTE.'
+    WHERE ID_CONFLICTO = P_ID_CONFLICTO;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK TO INICIO_RESOLUCION;
+        RAISE;
+END;
+/
+
+PROMPT === RECONCILIAR REGISTRO ===
+
+CREATE OR REPLACE PROCEDURE SP_RECONCILIAR_REGISTRO (
+    P_TABLA IN VARCHAR2,
+    P_ID_REGISTRO IN NUMBER,
+    P_DATOS IN CLOB
+) AS
+    V_TABLA VARCHAR2(30);
+    V_OPERACION VARCHAR2(10);
+    V_DATOS_ACTUALES CLOB;
+    V_ID_JSON NUMBER;
+BEGIN
+    SAVEPOINT INICIO_RECONCILIACION;
+
+    V_TABLA := UPPER(TRIM(P_TABLA));
+
+    IF V_TABLA IS NULL
+       OR V_TABLA NOT IN (
+           'CATEGORIAS',
+           'PRODUCTOS',
+           'PROVEEDORES',
+           'SUCURSALES'
+       ) THEN
+        RAISE_APPLICATION_ERROR(
+            -20078,'Tabla no autorizada.'
+        );
+    END IF;
+
+    IF P_ID_REGISTRO IS NULL THEN
+        RAISE_APPLICATION_ERROR(
+            -20079,'Identificador obligatorio.'
+        );
+    END IF;
+
+    IF P_DATOS IS NULL THEN
+
+        V_OPERACION := 'DELETE';
+
+    ELSE
+
+        V_OPERACION := 'UPDATE';
+
+        CASE V_TABLA
+
+            WHEN 'CATEGORIAS' THEN
+                SELECT JSON_VALUE(
+                    P_DATOS,'$.ID_CATEGORIA'
+                    RETURNING NUMBER ERROR ON ERROR
+                )
+                INTO V_ID_JSON FROM DUAL;
+
+            WHEN 'PRODUCTOS' THEN
+                SELECT JSON_VALUE(
+                    P_DATOS,'$.ID_PRODUCTO'
+                    RETURNING NUMBER ERROR ON ERROR
+                )
+                INTO V_ID_JSON FROM DUAL;
+
+            WHEN 'PROVEEDORES' THEN
+                SELECT JSON_VALUE(
+                    P_DATOS,'$.ID_PROVEEDOR'
+                    RETURNING NUMBER ERROR ON ERROR
+                )
+                INTO V_ID_JSON FROM DUAL;
+
+            WHEN 'SUCURSALES' THEN
+                SELECT JSON_VALUE(
+                    P_DATOS,'$.ID_SUCURSAL'
+                    RETURNING NUMBER ERROR ON ERROR
+                )
+                INTO V_ID_JSON FROM DUAL;
+
+        END CASE;
+
+        IF V_ID_JSON IS NULL
+           OR V_ID_JSON <> P_ID_REGISTRO THEN
+            RAISE_APPLICATION_ERROR(
+                -20080,'Identificador JSON incorrecto.'
+            );
+        END IF;
+
+    END IF;
+
+    SP_APLICAR_REPLICACION(
+        V_TABLA,
+        V_OPERACION,
+        P_ID_REGISTRO,
+        P_DATOS
+    );
+
+    V_DATOS_ACTUALES :=
+        FN_OBTENER_DATOS_LOCALES(
+            V_TABLA,
+            P_ID_REGISTRO
+        );
+
+    IF NVL(FN_DATOS_IGUALES(
+        V_DATOS_ACTUALES,
+        P_DATOS
+    ),0) <> 1 THEN
+        RAISE_APPLICATION_ERROR(
+            -20081,'La reconciliacion no coincide.'
+        );
+    END IF;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK TO INICIO_RECONCILIACION;
+        RAISE;
+END;
+/
+
+PROMPT === CERRAR RECONCILIACION ===
+
+CREATE OR REPLACE PROCEDURE SP_CERRAR_RECONCILIACION (
+    P_TABLA IN VARCHAR2,
+    P_ID_REGISTRO IN NUMBER,
+    P_CONFIRMACION IN VARCHAR2
+) AS
+    V_TABLA VARCHAR2(30);
+    V_JOB_ACTIVO NUMBER;
+    V_EVENTOS NUMBER := 0;
+    V_CONFLICTOS NUMBER := 0;
+BEGIN
+    V_TABLA := UPPER(TRIM(P_TABLA));
+
+    IF V_TABLA IS NULL
+       OR V_TABLA NOT IN (
+           'CATEGORIAS',
+           'PRODUCTOS',
+           'PROVEEDORES',
+           'SUCURSALES'
+       ) THEN
+        RAISE_APPLICATION_ERROR(
+            -20082,'Tabla no autorizada.'
+        );
+    END IF;
+
+    IF P_ID_REGISTRO IS NULL THEN
+        RAISE_APPLICATION_ERROR(
+            -20083,'Identificador obligatorio.'
+        );
+    END IF;
+
+    IF NVL(P_CONFIRMACION,'NO') <>
+       'VERIFICADO_EN_TRES_NODOS' THEN
+        RAISE_APPLICATION_ERROR(
+            -20084,'Falta confirmar la reconciliacion.'
+        );
+    END IF;
+
+    SELECT COUNT(*)
+    INTO V_JOB_ACTIVO
+    FROM USER_SCHEDULER_JOBS
+    WHERE JOB_NAME = 'JOB_REPLICACION_NODO3'
+    AND (
+        ENABLED = 'TRUE'
+        OR STATE = 'RUNNING'
+    );
+
+    IF V_JOB_ACTIVO > 0 THEN
+        RAISE_APPLICATION_ERROR(
+            -20085,'Deshabilite la replicacion primero.'
+        );
+    END IF;
+
+    FOR E IN (
+        SELECT CR.ID_EVENTO,
+               CR.NODO_DESTINO
+        FROM CONTROL_REPLICACION CR
+        JOIN COLA_REPLICACION C
+            ON C.ID_EVENTO = CR.ID_EVENTO
+        WHERE C.TABLA_ORIGEN = V_TABLA
+        AND C.ID_REGISTRO = P_ID_REGISTRO
+        AND CR.ESTADO IN (
+            'PENDIENTE','ERROR','CONFLICTO'
+        )
+        FOR UPDATE OF CR.ESTADO
+    ) LOOP
+
+        UPDATE CONTROL_REPLICACION
+        SET ESTADO = 'SUPERADO',
+            ULTIMO_INTENTO = SYSTIMESTAMP,
+            MENSAJE_ERROR = NULL
+        WHERE ID_EVENTO = E.ID_EVENTO
+        AND NODO_DESTINO = E.NODO_DESTINO;
+
+        INSERT INTO BITACORA_REPLICACION (
+            ID_EVENTO,
+            NODO_DESTINO,
+            RESULTADO,
+            MENSAJE
+        ) VALUES (
+            E.ID_EVENTO,
+            E.NODO_DESTINO,
+            'SUPERADO',
+            'Reconciliacion administrativa distribuida.'
+        );
+
+        V_EVENTOS := V_EVENTOS + 1;
+
+    END LOOP;
+
+    UPDATE CONFLICTOS_REPLICACION
+    SET ESTADO = 'RESUELTO',
+        RESOLUCION =
+            'Reconciliacion verificada en tres nodos.',
+        FECHA_RESOLUCION = SYSTIMESTAMP
+    WHERE TABLA_ORIGEN = V_TABLA
+    AND ID_REGISTRO = P_ID_REGISTRO
+    AND ESTADO = 'PENDIENTE';
+
+    V_CONFLICTOS := SQL%ROWCOUNT;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Eventos superados: ' || V_EVENTOS
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Conflictos resueltos: ' || V_CONFLICTOS
+    );
+END;
+/
+
+SET LINESIZE 180
+SET PAGESIZE 100
+
+COLUMN OBJECT_NAME FORMAT A35
+COLUMN OBJECT_TYPE FORMAT A20
+COLUMN STATUS FORMAT A15
+
+PROMPT === VERIFICACION FINAL ===
+
+SELECT OBJECT_NAME,OBJECT_TYPE,STATUS
+FROM DBA_OBJECTS
+WHERE OWNER = 'TECHSTORE'
+AND OBJECT_NAME IN (
+    'SP_CONFIRMAR_RESOLUCION',
+    'SP_NOTIFICAR_RESOLUCION',
+    'SP_RESOLVER_CONFLICTO',
+    'SP_RECONCILIAR_REGISTRO',
+    'SP_CERRAR_RECONCILIACION'
+)
+ORDER BY OBJECT_NAME;
+
+PROMPT === ERRORES DE COMPILACION ===
+
+SELECT NAME,LINE,TEXT
+FROM DBA_ERRORS
+WHERE OWNER = 'TECHSTORE'
+AND NAME IN (
+    'SP_CONFIRMAR_RESOLUCION',
+    'SP_NOTIFICAR_RESOLUCION',
+    'SP_RESOLVER_CONFLICTO',
+    'SP_RECONCILIAR_REGISTRO',
+    'SP_CERRAR_RECONCILIACION'
+)
+ORDER BY NAME,SEQUENCE;
+
+DECLARE
+    V_VALIDOS NUMBER;
+BEGIN
+    SELECT COUNT(*) INTO V_VALIDOS
+    FROM DBA_OBJECTS
+    WHERE OWNER = 'TECHSTORE'
+    AND OBJECT_TYPE = 'PROCEDURE'
+    AND STATUS = 'VALID'
+    AND OBJECT_NAME IN (
+        'SP_CONFIRMAR_RESOLUCION',
+        'SP_NOTIFICAR_RESOLUCION',
+        'SP_RESOLVER_CONFLICTO',
+        'SP_RECONCILIAR_REGISTRO',
+        'SP_CERRAR_RECONCILIACION'
+    );
+
+    IF V_VALIDOS <> 5 THEN
+        RAISE_APPLICATION_ERROR(
+            -20086,'Existen procedimientos no validos.'
+        );
+    END IF;
+END;
+/
+
+GRANT EXECUTE ON SP_CONFIRMAR_RESOLUCION
+TO DBLINK_USER;
+
+EXIT;

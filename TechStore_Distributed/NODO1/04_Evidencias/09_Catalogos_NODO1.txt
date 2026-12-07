@@ -1,0 +1,107 @@
+SQL> 
+SQL> PROMPT === CATEGORIAS ===
+=== CATEGORIAS ===
+SQL> 
+SQL> SELECT *
+  2  FROM TECHSTORE.CATEGORIAS
+  3  ORDER BY ID_CATEGORIA;
+
+ID_CATEGORIA NOMBRE
+------------ ----------------------------------------
+           1 Computadoras
+           2 Telefonia
+           3 Accesorios
+           4 Redes
+           5 Almacenamiento
+           6 Audio
+
+6 filas seleccionadas.
+
+SQL> 
+SQL> PROMPT === PROVEEDORES ===
+=== PROVEEDORES ===
+SQL> 
+SQL> SELECT *
+  2  FROM TECHSTORE.PROVEEDORES
+  3  ORDER BY ID_PROVEEDOR;
+
+ID_PROVEEDOR NOMBRE                                   TELEFONO             CORREO
+------------ ---------------------------------------- -------------------- ---------------------------------------------
+           1 Proveedor Demo 1                                              proveedor1@example.com
+           2 Proveedor Demo 2                                              proveedor2@example.com
+           3 Proveedor Demo 3                                              proveedor3@example.com
+           4 Proveedor Demo 4                                              proveedor4@example.com
+           5 Proveedor Demo 5                                              proveedor5@example.com
+
+SQL> 
+SQL> PROMPT === SUCURSALES ===
+=== SUCURSALES ===
+SQL> 
+SQL> SELECT *
+  2  FROM TECHSTORE.SUCURSALES
+  3  ORDER BY ID_SUCURSAL;
+
+ID_SUCURSAL NOMBRE                                   CIUDAD
+----------- ---------------------------------------- ------------------------------
+          1 TechStore Apizaco                        Apizaco
+          2 TechStore Tlaxcala                       Tlaxcala
+          3 TechStore Puebla                         Puebla
+
+SQL> 
+SQL> PROMPT === PRODUCTOS ===
+=== PRODUCTOS ===
+SQL> 
+SQL> SELECT *
+  2  FROM TECHSTORE.PRODUCTOS
+  3  ORDER BY ID_PRODUCTO;
+
+ID_PRODUCTO ID_CATEGORIA ID_PROVEEDOR NOMBRE                                       PRECIO
+----------- ------------ ------------ ---------------------------------------- ----------
+          1            1            1 Laptop Lenovo                                 12500
+          2            1            2 Laptop HP                                     13900
+          3            1            3 PC escritorio                                 10500
+          4            1            4 Monitor 24 pulgadas                            2800
+          5            2            5 Smartphone Samsung                             6500
+          6            2            1 Smartphone Motorola                            4800
+          7            2            2 Cargador USB C                                  350
+          8            3            3 Teclado USB                                     450
+          9            3            4 Mouse optico                                    250
+         10            3            5 Webcam HD                                       650
+         11            4            1 Router WiFi                                     950
+         12            4            2 Switch 8 puertos                                720
+         13            4            3 Cable Ethernet                                  120
+         14            5            4 SSD 1 TB                                       1450
+         15            5            5 Memoria USB 64 GB                               180
+         16            5            1 Disco externo 2 TB                             1900
+         17            6            2 Audifonos Bluetooth                             850
+         18            6            3 Bocina portatil                                 700
+         19            6            4 Microfono USB                                  1100
+         20            6            5 Audifonos cableados                             300
+
+20 filas seleccionadas.
+
+SQL> 
+SQL> PROMPT === CANTIDAD DE REGISTROS ===
+=== CANTIDAD DE REGISTROS ===
+SQL> 
+SQL> SELECT 'CATEGORIAS' AS TABLA, COUNT(*) AS REGISTROS
+  2  FROM TECHSTORE.CATEGORIAS
+  3  UNION ALL
+  4  SELECT 'PROVEEDORES', COUNT(*)
+  5  FROM TECHSTORE.PROVEEDORES
+  6  UNION ALL
+  7  SELECT 'SUCURSALES', COUNT(*)
+  8  FROM TECHSTORE.SUCURSALES
+  9  UNION ALL
+ 10  SELECT 'PRODUCTOS', COUNT(*)
+ 11  FROM TECHSTORE.PRODUCTOS;
+
+TABLA        REGISTROS
+----------- ----------
+CATEGORIAS           6
+PROVEEDORES          5
+SUCURSALES           3
+PRODUCTOS           20
+
+SQL> 
+SQL> SPOOL OFF

@@ -1,0 +1,384 @@
+==========================================
+AUDITORIA FINAL TECHSTORE - NODO2
+==========================================
+
+FECHA_AUDITORIA
+---------------------------------------------------------------------------
+05/12/26 22:41:02.973463 -06:00
+
+1 fila seleccionada.
+
+===== IDENTIFICACION DEL NODO =====
+
+INSTANCE_NAME    HOST_NAME                                                        VERSION           STATUS
+---------------- ---------------------------------------------------------------- ----------------- ------------
+FREE             nodo2                                                            23.0.0.0.0        OPEN
+
+1 fila seleccionada.
+
+
+CON_NAME
+------------------------------
+FREEPDB1
+===== RESUMEN DE OBJETOS =====
+
+OBJECT_TYPE               STATUS            TOTAL
+------------------------- ------------ ----------
+DATABASE LINK             VALID                 2
+FUNCTION                  VALID                 2
+INDEX                     VALID                31
+JOB                       VALID                 1
+LOB                       VALID                 4
+PACKAGE                   VALID                 1
+PACKAGE BODY              VALID                 1
+PROCEDURE                 VALID                25
+SEQUENCE                  VALID                 7
+TABLE                     VALID                19
+TRIGGER                   VALID                 4
+VIEW                      VALID                11
+
+12 filas seleccionadas.
+
+===== OBJETOS INVALIDOS =====
+
+ninguna fila seleccionada
+
+===== TABLAS DEL PROYECTO =====
+
+TABLE_NAME
+------------------------------
+BECAS
+BITACORA_REPLICACION
+CATEGORIAS
+CLIENTES
+COLA_REPLICACION
+CONFLICTOS_REPLICACION
+CONTROL_REPLICACION
+DEPOSITOS
+DETALLE_VENTA
+EMPLEADOS
+INVENTARIO
+PERSONAS
+PRODUCTOS
+PRODUCTOS_PRACTICA
+PROVEEDORES
+PRUEBA_NODO2
+SUCURSALES
+TRANSFERENCIAS
+VENTAS
+
+19 filas seleccionadas.
+
+===== PROCEDIMIENTOS Y FUNCIONES =====
+
+OBJECT_NAME                              OBJECT_TYPE               STATUS
+---------------------------------------- ------------------------- ------------
+FN_DATOS_IGUALES                         FUNCTION                  VALID
+FN_OBTENER_DATOS_LOCALES                 FUNCTION                  VALID
+PKG_CONTROL_REPL                         PACKAGE                   VALID
+PKG_CONTROL_REPL                         PACKAGE BODY              VALID
+CLASIFICARPOREDAD                        PROCEDURE                 VALID
+DETERMINARBECA                           PROCEDURE                 VALID
+REGISTRARDEPOSITO                        PROCEDURE                 VALID
+REGISTRARPRODUCTO                        PROCEDURE                 VALID
+SP_APLICAR_CATEGORIAS                    PROCEDURE                 VALID
+SP_APLICAR_PRODUCTOS                     PROCEDURE                 VALID
+SP_APLICAR_PROVEEDORES                   PROCEDURE                 VALID
+SP_APLICAR_REPLICACION                   PROCEDURE                 VALID
+SP_APLICAR_SUCURSALES                    PROCEDURE                 VALID
+SP_CERRAR_RECONCILIACION                 PROCEDURE                 VALID
+SP_CONFIRMAR_RESOLUCION                  PROCEDURE                 VALID
+SP_DETECTAR_CONFLICTO                    PROCEDURE                 VALID
+SP_ENVIAR_REPLICACION                    PROCEDURE                 VALID
+SP_NOTIFICAR_RESOLUCION                  PROCEDURE                 VALID
+SP_PRUEBA_ACTUALIZAR                     PROCEDURE                 VALID
+SP_PRUEBA_CONSULTAR                      PROCEDURE                 VALID
+SP_PRUEBA_ELIMINAR                       PROCEDURE                 VALID
+SP_PRUEBA_INSERTAR                       PROCEDURE                 VALID
+SP_RECIBIR_REPLICACION                   PROCEDURE                 VALID
+SP_RECONCILIAR_REGISTRO                  PROCEDURE                 VALID
+SP_REGISTRAR_CONFLICTO                   PROCEDURE                 VALID
+SP_REGISTRAR_REPLICACION                 PROCEDURE                 VALID
+SP_REPORTE_INVENTARIO                    PROCEDURE                 VALID
+SP_REPORTE_VENTAS                        PROCEDURE                 VALID
+SP_RESOLVER_CONFLICTO                    PROCEDURE                 VALID
+
+29 filas seleccionadas.
+
+===== VISTAS =====
+
+OBJECT_NAME                              STATUS
+---------------------------------------- ------------
+V_CLIENTES_CONTACTO                      VALID
+V_CLIENTES_IDENTIDAD                     VALID
+V_CLIENTES_RECONSTRUIDOS                 VALID
+VW_CONFLICTOS_PENDIENTES                 VALID
+VW_ESTADO_REPLICACION                    VALID
+VW_HISTORIAL_REPLICACION                 VALID
+VW_INVENTARIO_DETALLADO                  VALID
+VW_RESUMEN_REPLICACION                   VALID
+VW_RESUMEN_VENTAS                        VALID
+VW_VENTAS_DETALLADAS                     VALID
+VW_VENTAS_POR_PRODUCTO                   VALID
+
+11 filas seleccionadas.
+
+===== RESTRICCIONES DE FRAGMENTACION =====
+
+TABLE_NAME                     CONSTRAINT_NAME                     STATUS       VALIDATED       SEARCH_CONDITION_VC
+------------------------------ ----------------------------------- ------------ --------------- --------------------------------------------------
+CLIENTES                       CK_CLIENTES_NODO2                   ENABLED      VALIDATED       ID_SUCURSAL = 2
+DETALLE_VENTA                  CK_DETALLE_NODO2                    ENABLED      VALIDATED       ID_SUCURSAL = 2
+EMPLEADOS                      CK_EMPLEADOS_NODO2                  ENABLED      VALIDATED       ID_SUCURSAL = 2
+INVENTARIO                     CK_INVENTARIO_NODO2                 ENABLED      VALIDATED       ID_SUCURSAL = 2
+TRANSFERENCIAS                 CK_TRANSFERENCIAS_NODO2             ENABLED      VALIDATED       ID_SUCURSAL_ORIGEN = 2
+VENTAS                         CK_VENTAS_NODO2                     ENABLED      VALIDATED       ID_SUCURSAL = 2
+
+6 filas seleccionadas.
+
+===== RESTRICCIONES DE REPLICACION =====
+
+TABLE_NAME                     CONSTRAINT_NAME                     STATUS       VALIDATED       SEARCH_CONDITION_VC
+------------------------------ ----------------------------------- ------------ --------------- --------------------------------------------------
+BITACORA_REPLICACION           CK_BITACORA_RESULTADO               ENABLED      VALIDATED       RESULTADO IN (
+                                                                                                            'EXITOSO',
+                                                                                                            'ERROR',
+                                                                                                            'CONFLICTO',
+                                                                                                            'RESUELTO',
+                                                                                                            'SUPERADO'
+                                                                                                        )
+
+BITACORA_REPLICACION           SYS_C008759                         ENABLED      VALIDATED       "ID_BITACORA" IS NOT NULL
+BITACORA_REPLICACION           SYS_C008760                         ENABLED      VALIDATED       "ID_EVENTO" IS NOT NULL
+BITACORA_REPLICACION           SYS_C008761                         ENABLED      VALIDATED       "NODO_DESTINO" IS NOT NULL
+BITACORA_REPLICACION           SYS_C008762                         ENABLED      VALIDATED       "FECHA_INTENTO" IS NOT NULL
+BITACORA_REPLICACION           SYS_C008763                         ENABLED      VALIDATED       "RESULTADO" IS NOT NULL
+COLA_REPLICACION               CK_COLA_NODO                        ENABLED      VALIDATED       NODO_ORIGEN IN (1,2,3)
+COLA_REPLICACION               CK_COLA_OPERACION                   ENABLED      VALIDATED       OPERACION IN (
+                                                                                                            'INSERT','UPDATE','DELETE'
+                                                                                                        )
+
+COLA_REPLICACION               CK_COLA_TABLA                       ENABLED      VALIDATED       TABLA_ORIGEN IN (
+                                                                                                            'PRODUCTOS',
+                                                                                                            'CATEGORIAS',
+                                                                                                            'PROVEEDORES',
+                                                                                                            'SUCURSALES'
+                                                                                                        )
+
+COLA_REPLICACION               SYS_C008740                         ENABLED      VALIDATED       "ID_EVENTO" IS NOT NULL
+COLA_REPLICACION               SYS_C008741                         ENABLED      VALIDATED       "TABLA_ORIGEN" IS NOT NULL
+COLA_REPLICACION               SYS_C008742                         ENABLED      VALIDATED       "OPERACION" IS NOT NULL
+COLA_REPLICACION               SYS_C008743                         ENABLED      VALIDATED       "ID_REGISTRO" IS NOT NULL
+COLA_REPLICACION               SYS_C008744                         ENABLED      VALIDATED       "NODO_ORIGEN" IS NOT NULL
+COLA_REPLICACION               SYS_C008745                         ENABLED      VALIDATED       "FECHA_EVENTO" IS NOT NULL
+CONFLICTOS_REPLICACION         CK_CONFLICTO_ESTADO                 ENABLED      VALIDATED       ESTADO IN (
+                                                                                                            'PENDIENTE','RESUELTO'
+                                                                                                        )
+
+CONFLICTOS_REPLICACION         CK_CONFLICTO_NODO                   ENABLED      VALIDATED       NODO_ORIGEN IN (1,3)
+CONFLICTOS_REPLICACION         CK_CONFLICTO_OPERACION              ENABLED      VALIDATED       OPERACION IN (
+                                                                                                            'INSERT','UPDATE','DELETE'
+                                                                                                        )
+
+CONFLICTOS_REPLICACION         SYS_C008767                         ENABLED      VALIDATED       "ID_CONFLICTO" IS NOT NULL
+CONFLICTOS_REPLICACION         SYS_C008768                         ENABLED      VALIDATED       "ID_EVENTO" IS NOT NULL
+CONFLICTOS_REPLICACION         SYS_C008769                         ENABLED      VALIDATED       "NODO_ORIGEN" IS NOT NULL
+CONFLICTOS_REPLICACION         SYS_C008770                         ENABLED      VALIDATED       "TABLA_ORIGEN" IS NOT NULL
+CONFLICTOS_REPLICACION         SYS_C008771                         ENABLED      VALIDATED       "ID_REGISTRO" IS NOT NULL
+CONFLICTOS_REPLICACION         SYS_C008772                         ENABLED      VALIDATED       "OPERACION" IS NOT NULL
+CONFLICTOS_REPLICACION         SYS_C008773                         ENABLED      VALIDATED       "FECHA_CONFLICTO" IS NOT NULL
+CONFLICTOS_REPLICACION         SYS_C008774                         ENABLED      VALIDATED       "ESTADO" IS NOT NULL
+CONTROL_REPLICACION            CK_CONTROL_DESTINO                  ENABLED      VALIDATED       NODO_DESTINO IN (1,3)
+CONTROL_REPLICACION            CK_CONTROL_ESTADO                   ENABLED      VALIDATED       ESTADO IN (
+                                                                                                            'PENDIENTE',
+                                                                                                            'SINCRONIZADO',
+                                                                                                            'ERROR',
+                                                                                                            'CONFLICTO',
+                                                                                                            'RESUELTO',
+                                                                                                            'SUPERADO'
+                                                                                                        )
+
+CONTROL_REPLICACION            CK_CONTROL_INTENTOS                 ENABLED      VALIDATED       INTENTOS >= 0
+CONTROL_REPLICACION            SYS_C008750                         ENABLED      VALIDATED       "ID_EVENTO" IS NOT NULL
+CONTROL_REPLICACION            SYS_C008751                         ENABLED      VALIDATED       "NODO_DESTINO" IS NOT NULL
+CONTROL_REPLICACION            SYS_C008752                         ENABLED      VALIDATED       "ESTADO" IS NOT NULL
+CONTROL_REPLICACION            SYS_C008753                         ENABLED      VALIDATED       "INTENTOS" IS NOT NULL
+
+33 filas seleccionadas.
+
+===== TRIGGERS =====
+
+TRIGGER_NAME                        TABLE_NAME                     STATUS
+----------------------------------- ------------------------------ ------------
+TRG_REPL_CATEGORIAS                 CATEGORIAS                     ENABLED
+TRG_REPL_PRODUCTOS                  PRODUCTOS                      ENABLED
+TRG_REPL_PROVEEDORES                PROVEEDORES                    ENABLED
+TRG_REPL_SUCURSALES                 SUCURSALES                     ENABLED
+
+4 filas seleccionadas.
+
+===== TAREA PROGRAMADA =====
+
+JOB_NAME                       ENABLED    STATE           REPEAT_INTERVAL
+------------------------------ ---------- --------------- -----------------------------------
+JOB_REPLICACION_NODO2          FALSE      DISABLED        FREQ=SECONDLY;INTERVAL=30
+
+1 fila seleccionada.
+
+===== DATABASE LINKS =====
+
+DB_LINK                   USERNAME             HOST
+------------------------- -------------------- ----------------------------------------------------------------------------------------------------
+LINK_NODE1                DBLINK_USER          (DESCRIPTION=
+                                               (ADDRESS=(PROTOCOL=TCP)(HOST=100.64.41.99)(PORT=1521))
+                                               (CONNECT_DATA=(SERVICE_NAME=orclpdb1)))
+
+LINK_NODE3                DBLINK_USER          //100.101.199.81:1521/orclpdb1
+
+2 filas seleccionadas.
+
+===== PERMISOS DISTRIBUIDOS =====
+
+GRANTEE              TABLE_NAME                     PRIVILEGE
+-------------------- ------------------------------ ---------------
+DBLINK_USER          BECAS                          SELECT
+DBLINK_USER          CLASIFICARPOREDAD              EXECUTE
+DBLINK_USER          CLIENTES                       DELETE
+DBLINK_USER          CLIENTES                       INSERT
+DBLINK_USER          CLIENTES                       SELECT
+DBLINK_USER          CLIENTES                       UPDATE
+DBLINK_USER          DEPOSITOS                      SELECT
+DBLINK_USER          DETALLE_VENTA                  SELECT
+DBLINK_USER          DETERMINARBECA                 EXECUTE
+DBLINK_USER          PERSONAS                       SELECT
+DBLINK_USER          PRODUCTOS                      SELECT
+DBLINK_USER          PRODUCTOS_PRACTICA             SELECT
+DBLINK_USER          PRUEBA_NODO2                   DELETE
+DBLINK_USER          PRUEBA_NODO2                   INSERT
+DBLINK_USER          PRUEBA_NODO2                   SELECT
+DBLINK_USER          PRUEBA_NODO2                   UPDATE
+DBLINK_USER          REGISTRARDEPOSITO              EXECUTE
+DBLINK_USER          REGISTRARPRODUCTO              EXECUTE
+DBLINK_USER          SP_CONFIRMAR_RESOLUCION        EXECUTE
+DBLINK_USER          SP_PRUEBA_ACTUALIZAR           EXECUTE
+DBLINK_USER          SP_PRUEBA_CONSULTAR            EXECUTE
+DBLINK_USER          SP_PRUEBA_ELIMINAR             EXECUTE
+DBLINK_USER          SP_PRUEBA_INSERTAR             EXECUTE
+DBLINK_USER          SP_RECIBIR_REPLICACION         EXECUTE
+DBLINK_USER          V_CLIENTES_CONTACTO            SELECT
+DBLINK_USER          V_CLIENTES_IDENTIDAD           SELECT
+DBLINK_USER          VENTAS                         SELECT
+DBLINK_USER          VW_INVENTARIO_DETALLADO        SELECT
+DBLINK_USER          VW_RESUMEN_VENTAS              SELECT
+DBLINK_USER          VW_VENTAS_DETALLADAS           SELECT
+DBLINK_USER          VW_VENTAS_POR_PRODUCTO         SELECT
+
+31 filas seleccionadas.
+
+===== INDICES =====
+
+INDEX_NAME                          TABLE_NAME                     STATUS
+----------------------------------- ------------------------------ ------------
+SYS_C008796                         BECAS                          VALID
+PK_BITACORA_REPLICACION             BITACORA_REPLICACION           VALID
+SYS_C008683                         CATEGORIAS                     VALID
+SYS_C008684                         CATEGORIAS                     VALID
+SYS_C008700                         CLIENTES                       VALID
+PK_COLA_REPLICACION                 COLA_REPLICACION               VALID
+SYS_IL0000073384C00005$$            COLA_REPLICACION               VALID
+SYS_IL0000073384C00006$$            COLA_REPLICACION               VALID
+PK_CONFLICTOS_REPL                  CONFLICTOS_REPLICACION         VALID
+SYS_IL0000073396C00007$$            CONFLICTOS_REPLICACION         VALID
+SYS_IL0000073396C00008$$            CONFLICTOS_REPLICACION         VALID
+UQ_CONFLICTO_EVENTO                 CONFLICTOS_REPLICACION         VALID
+PK_CONTROL_REPLICACION              CONTROL_REPLICACION            VALID
+SYS_C008808                         DEPOSITOS                      VALID
+IDX_DETALLE_PRODUCTO                DETALLE_VENTA                  VALID
+SYS_C008726                         DETALLE_VENTA                  VALID
+SYS_C008705                         EMPLEADOS                      VALID
+SYS_C008710                         INVENTARIO                     VALID
+SYS_C008791                         PERSONAS                       VALID
+IDX_PRODUCTOS_CATEGORIA             PRODUCTOS                      VALID
+IDX_PRODUCTOS_PROVEEDOR             PRODUCTOS                      VALID
+SYS_C008695                         PRODUCTOS                      VALID
+SYS_C008802                         PRODUCTOS_PRACTICA             VALID
+SYS_C008686                         PROVEEDORES                    VALID
+PK_PRUEBA_NODO2                     PRUEBA_NODO2                   VALID
+IDX_SUCURSALES_CIUDAD               SUCURSALES                     VALID
+SYS_C008689                         SUCURSALES                     VALID
+SYS_C008736                         TRANSFERENCIAS                 VALID
+IDX_VENTAS_CLIENTE                  VENTAS                         VALID
+IDX_VENTAS_FECHA                    VENTAS                         VALID
+SYS_C008717                         VENTAS                         VALID
+
+31 filas seleccionadas.
+
+===== REGISTROS COMERCIALES =====
+
+TABLA                           REGISTROS
+------------------------------ ----------
+CATEGORIAS                              6
+PROVEEDORES                             5
+SUCURSALES                              3
+PRODUCTOS                              20
+CLIENTES                               10
+EMPLEADOS                               5
+INVENTARIO                             20
+VENTAS                                 10
+DETALLE_VENTA                          20
+TRANSFERENCIAS                          3
+
+10 filas seleccionadas.
+
+===== VALIDACION DE FRAGMENTACION =====
+
+TABLA                          INCORRECTOS
+------------------------------ -----------
+CLIENTES                                 0
+EMPLEADOS                                0
+INVENTARIO                               0
+VENTAS                                   0
+DETALLE_VENTA                            0
+TRANSFERENCIAS                           0
+
+6 filas seleccionadas.
+
+===== PRACTICAS DEL PROFESOR =====
+
+TABLA                           REGISTROS
+------------------------------ ----------
+PERSONAS                                0
+BECAS                                   0
+PRODUCTOS_PRACTICA                      0
+DEPOSITOS                               0
+
+4 filas seleccionadas.
+
+===== TABLA DE PRUEBA =====
+
+REGISTROS_PRUEBA
+----------------
+               0
+
+1 fila seleccionada.
+
+===== ESTADO DE COLAS =====
+
+TABLA                           REGISTROS
+------------------------------ ----------
+COLA_REPLICACION                        0
+CONTROL_REPLICACION                     0
+BITACORA_REPLICACION                    0
+CONFLICTOS_REPLICACION                  0
+
+4 filas seleccionadas.
+
+===== CONSERVACION DE ESCOLAR =====
+
+REGISTROS_INSCRIPCIONES
+-----------------------
+                    151
+
+1 fila seleccionada.
+
+===== FIN DE AUDITORIA NODO2 =====

@@ -1,0 +1,171 @@
+=== 1. COMPONENTES DEL SISTEMA ===
+
+OBJECT_TYPE               STATUS               TOTAL
+------------------------- --------------- ----------
+DATABASE LINK             VALID                    2
+FUNCTION                  VALID                    2
+INDEX                     VALID                   27
+JOB                       VALID                    1
+LOB                       VALID                    4
+PACKAGE                   VALID                    1
+PACKAGE BODY              VALID                    1
+PROCEDURE                 VALID                   26
+SEQUENCE                  VALID                    3
+TABLE                     VALID                   15
+TRIGGER                   VALID                    4
+VIEW                      VALID                   11
+
+12 filas seleccionadas.
+
+=== 2. OBJETOS INVALIDOS ===
+
+ninguna fila seleccionada
+
+=== 3. RESTRICCIONES DE FRAGMENTACION ===
+
+TABLE_NAME                     CONSTRAINT_NAME                     STATUS          VALIDATED
+------------------------------ ----------------------------------- --------------- -------------
+CLIENTES                       CK_CLIENTES_NODO3                   ENABLED         VALIDATED
+DETALLE_VENTA                  CK_DETALLE_NODO3                    ENABLED         VALIDATED
+EMPLEADOS                      CK_EMPLEADOS_NODO3                  ENABLED         VALIDATED
+INVENTARIO                     CK_INVENTARIO_NODO3                 ENABLED         VALIDATED
+TRANSFERENCIAS                 CK_TRANSFERENCIAS_NODO3             ENABLED         VALIDATED
+VENTAS                         CK_VENTAS_NODO3                     ENABLED         VALIDATED
+
+6 filas seleccionadas.
+
+=== 4. TRIGGERS DE REPLICACION ===
+
+TRIGGER_NAME                        TABLE_NAME                     STATUS
+----------------------------------- ------------------------------ ---------------
+TRG_REPL_CATEGORIAS                 CATEGORIAS                     ENABLED
+TRG_REPL_PRODUCTOS                  PRODUCTOS                      ENABLED
+TRG_REPL_PROVEEDORES                PROVEEDORES                    ENABLED
+TRG_REPL_SUCURSALES                 SUCURSALES                     ENABLED
+
+=== 5. TAREA PROGRAMADA ===
+
+JOB_NAME                            ENABL STATE
+----------------------------------- ----- ---------------
+REPEAT_INTERVAL
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+JOB_REPLICACION_NODO3               FALSE DISABLED
+FREQ=SECONDLY;INTERVAL=30
+
+
+=== 6. PERMISOS DISTRIBUIDOS ===
+
+GRANTEE              TABLE_NAME                     PRIVILEGE
+-------------------- ------------------------------ ---------------
+DBLINK_USER          CATEGORIAS                     SELECT
+DBLINK_USER          CLIENTES                       SELECT
+DBLINK_USER          DETALLE_VENTA                  SELECT
+DBLINK_USER          PRODUCTOS                      SELECT
+DBLINK_USER          PROVEEDORES                    SELECT
+DBLINK_USER          PRUEBA_NODO3                   DELETE
+DBLINK_USER          PRUEBA_NODO3                   INSERT
+DBLINK_USER          PRUEBA_NODO3                   SELECT
+DBLINK_USER          PRUEBA_NODO3                   UPDATE
+DBLINK_USER          SP_CONFIRMAR_RESOLUCION        EXECUTE
+DBLINK_USER          SP_PRUEBA_ACTUALIZAR           EXECUTE
+DBLINK_USER          SP_PRUEBA_CONSULTAR            EXECUTE
+DBLINK_USER          SP_PRUEBA_ELIMINAR             EXECUTE
+DBLINK_USER          SP_PRUEBA_INSERTAR             EXECUTE
+DBLINK_USER          SP_RECIBIR_REPLICACION         EXECUTE
+DBLINK_USER          SUCURSALES                     SELECT
+DBLINK_USER          V_CLIENTES_CONTACTO            SELECT
+DBLINK_USER          V_CLIENTES_IDENTIDAD           SELECT
+DBLINK_USER          VENTAS                         SELECT
+DBLINK_USER          VW_INVENTARIO_DETALLADO        SELECT
+DBLINK_USER          VW_RESUMEN_VENTAS              SELECT
+DBLINK_USER          VW_VENTAS_DETALLADAS           SELECT
+DBLINK_USER          VW_VENTAS_POR_PRODUCTO         SELECT
+
+23 filas seleccionadas.
+
+=== 7. DATABASE LINKS ===
+
+OWNER                                                                                                                            DB_LINK                   USERNAME
+-------------------------------------------------------------------------------------------------------------------------------- ------------------------- --------------------
+HOST
+----------------------------------------------------------------------------------------------------
+TECHSTORE                                                                                                                        LINK_NODE2                DBLINK_USER
+//100.68.106.3:1521/freepdb1
+
+TECHSTORE                                                                                                                        LINK_NODE1                DBLINK_USER
+//100.64.41.99:1521/orclpdb1
+
+
+=== 8. ESTADO DE LAS COLAS ===
+
+TABLA                   REGISTROS
+---------------------- ----------
+COLA_REPLICACION                0
+CONTROL_REPLICACION             0
+BITACORA_REPLICACION            0
+CONFLICTOS_REPLICACION          0
+
+=== 9. INDICES ===
+
+INDEX_NAME                          TABLE_NAME                     STATUS
+----------------------------------- ------------------------------ ---------------
+PK_BITACORA_REPLICACION             BITACORA_REPLICACION           VALID
+SYS_C008550                         CATEGORIAS                     VALID
+SYS_C008551                         CATEGORIAS                     VALID
+SYS_C008563                         CLIENTES                       VALID
+PK_COLA_REPLICACION                 COLA_REPLICACION               VALID
+SYS_IL0000072765C00005$$            COLA_REPLICACION               VALID
+SYS_IL0000072765C00006$$            COLA_REPLICACION               VALID
+PK_CONFLICTOS_REPL                  CONFLICTOS_REPLICACION         VALID
+SYS_IL0000072777C00007$$            CONFLICTOS_REPLICACION         VALID
+SYS_IL0000072777C00008$$            CONFLICTOS_REPLICACION         VALID
+UQ_CONFLICTO_EVENTO                 CONFLICTOS_REPLICACION         VALID
+PK_CONTROL_REPLICACION              CONTROL_REPLICACION            VALID
+IDX_DETALLE_PRODUCTO                DETALLE_VENTA                  VALID
+SYS_C008585                         DETALLE_VENTA                  VALID
+SYS_C008567                         EMPLEADOS                      VALID
+SYS_C008571                         INVENTARIO                     VALID
+IDX_PRODUCTOS_CATEGORIA             PRODUCTOS                      VALID
+IDX_PRODUCTOS_PROVEEDOR             PRODUCTOS                      VALID
+SYS_C008559                         PRODUCTOS                      VALID
+SYS_C008553                         PROVEEDORES                    VALID
+SYS_C008635                         PRUEBA_NODO3                   VALID
+IDX_SUCURSALES_CIUDAD               SUCURSALES                     VALID
+SYS_C008548                         SUCURSALES                     VALID
+SYS_C008594                         TRANSFERENCIAS                 VALID
+IDX_VENTAS_CLIENTE                  VENTAS                         VALID
+IDX_VENTAS_FECHA                    VENTAS                         VALID
+SYS_C008577                         VENTAS                         VALID
+
+27 filas seleccionadas.
+
+=== 10. REGISTROS COMERCIALES ===
+
+TABLA           REGISTROS
+-------------- ----------
+CATEGORIAS              6
+PROVEEDORES             5
+SUCURSALES              3
+PRODUCTOS              20
+CLIENTES               10
+EMPLEADOS               5
+INVENTARIO             20
+VENTAS                 10
+DETALLE_VENTA          20
+TRANSFERENCIAS          3
+
+10 filas seleccionadas.
+
+=== 11. VERIFICACION DE FRAGMENTOS ===
+
+TABLA          INCORRECTOS
+-------------- -----------
+CLIENTES                 0
+EMPLEADOS                0
+INVENTARIO               0
+VENTAS                   0
+DETALLE_VENTA            0
+TRANSFERENCIAS           0
+
+6 filas seleccionadas.
+

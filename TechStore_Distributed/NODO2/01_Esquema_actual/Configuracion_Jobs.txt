@@ -1,0 +1,4 @@
+
+JOB_NAME                       JOB_TYPE                  JOB_ACTION                                    REPEAT_INTERVAL                          ENABL STATE
+------------------------------ ------------------------- --------------------------------------------- ---------------------------------------- ----- --------------------
+JOB_REPLICACION_NODO2          STORED_PROCEDURE          TECHSTORE.SP_ENVIAR_REPLICACION               FREQ=SECONDLY;INTERVAL=30                TRUE  SCHEDULED

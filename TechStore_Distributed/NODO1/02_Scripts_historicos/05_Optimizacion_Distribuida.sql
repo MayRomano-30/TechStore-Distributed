@@ -1,0 +1,117 @@
+
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+SET SERVEROUTPUT ON SIZE UNLIMITED
+SET LINESIZE 180
+SET PAGESIZE 100
+
+ALTER SESSION SET CONTAINER=ORCLPDB1;
+ALTER SESSION SET CURRENT_SCHEMA=TECHSTORE;
+
+PROMPT === REPORTE GLOBAL DE VENTAS ===
+
+CREATE OR REPLACE PROCEDURE SP_REPORTE_VENTAS_GLOBAL (
+    P_CIUDAD IN VARCHAR2,
+    P_FECHA_INICIO IN DATE,
+    P_FECHA_FIN IN DATE
+)
+AS
+    V_TOTAL NUMBER := 0;
+    V_REGISTROS NUMBER := 0;
+BEGIN
+    IF P_FECHA_INICIO IS NULL
+       OR P_FECHA_FIN IS NULL
+       OR TRUNC(P_FECHA_INICIO) > TRUNC(P_FECHA_FIN)
+    THEN
+        RAISE_APPLICATION_ERROR(
+            -20082, 'Periodo no valido.'
+        );
+    END IF;
+
+    FOR R IN (
+        SELECT
+            NODO_ORIGEN,
+            SUCURSAL,
+            CIUDAD,
+            ID_VENTA,
+            CLIENTE,
+            PRODUCTO,
+            CANTIDAD,
+            IMPORTE
+        FROM VW_VENTAS_GLOBAL
+        WHERE FECHA >= TRUNC(P_FECHA_INICIO)
+          AND FECHA < TRUNC(P_FECHA_FIN) + 1
+          AND (
+              P_CIUDAD IS NULL
+              OR UPPER(CIUDAD) = UPPER(TRIM(P_CIUDAD))
+          )
+        ORDER BY NODO_ORIGEN, ID_VENTA, ID_PRODUCTO
+    )
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            'NODO ' || R.NODO_ORIGEN || ' | ' ||
+            R.SUCURSAL || ' | ' ||
+            R.CLIENTE || ' | ' ||
+            R.PRODUCTO || ' | ' ||
+            R.CANTIDAD || ' | $' ||
+            R.IMPORTE
+        );
+
+        V_TOTAL := V_TOTAL + R.IMPORTE;
+        V_REGISTROS := V_REGISTROS + 1;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Detalles encontrados: ' || V_REGISTROS
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Ingresos globales: $' || V_TOTAL
+    );
+END;
+/
+
+SHOW ERRORS PROCEDURE SP_REPORTE_VENTAS_GLOBAL
+
+PROMPT === REPORTE GLOBAL POR SUCURSAL ===
+
+CREATE OR REPLACE PROCEDURE SP_REPORTE_SUCURSALES
+AS
+BEGIN
+    FOR R IN (
+        SELECT
+            NODO_ORIGEN,
+            SUCURSAL,
+            CIUDAD,
+            TOTAL_VENTAS,
+            UNIDADES_VENDIDAS,
+            TOTAL_INGRESOS
+        FROM VW_RESUMEN_GLOBAL
+        ORDER BY TOTAL_INGRESOS DESC
+    )
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            'NODO ' || R.NODO_ORIGEN || ' | ' ||
+            R.SUCURSAL || ' | ' ||
+            R.CIUDAD || ' | Ventas: ' ||
+            R.TOTAL_VENTAS || ' | Unidades: ' ||
+            R.UNIDADES_VENDIDAS || ' | Ingresos: $' ||
+            R.TOTAL_INGRESOS
+        );
+    END LOOP;
+END;
+/
+
+SHOW ERRORS PROCEDURE SP_REPORTE_SUCURSALES
+
+PROMPT === VERIFICACION FINAL ===
+
+SELECT OBJECT_NAME, OBJECT_TYPE, STATUS
+FROM DBA_OBJECTS
+WHERE OWNER = 'TECHSTORE'
+AND OBJECT_NAME IN (
+    'SP_REPORTE_VENTAS_GLOBAL',
+    'SP_REPORTE_SUCURSALES'
+)
+ORDER BY OBJECT_NAME;
+
+EXIT;

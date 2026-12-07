@@ -1,0 +1,198 @@
+SQL> 
+SQL> PROMPT === 1. COMPONENTES DEL SISTEMA ===
+=== 1. COMPONENTES DEL SISTEMA ===
+SQL> 
+SQL> SELECT OBJECT_TYPE, STATUS, COUNT(*) AS TOTAL
+  2  FROM DBA_OBJECTS
+  3  WHERE OWNER = 'TECHSTORE'
+  4  GROUP BY OBJECT_TYPE, STATUS
+  5  ORDER BY OBJECT_TYPE, STATUS;
+
+OBJECT_TYPE               STATUS               TOTAL                                                                                                                                                    
+------------------------- --------------- ----------                                                                                                                                                    
+DATABASE LINK             VALID                    2                                                                                                                                                    
+FUNCTION                  VALID                    2                                                                                                                                                    
+INDEX                     VALID                   29                                                                                                                                                    
+JOB                       VALID                    1                                                                                                                                                    
+LOB                       VALID                    4                                                                                                                                                    
+PACKAGE                   VALID                    1                                                                                                                                                    
+PACKAGE BODY              VALID                    1                                                                                                                                                    
+PROCEDURE                 VALID                   33                                                                                                                                                    
+SEQUENCE                  VALID                    4                                                                                                                                                    
+TABLE                     VALID                   16                                                                                                                                                    
+TRIGGER                   VALID                    4                                                                                                                                                    
+VIEW                      VALID                   11                                                                                                                                                    
+
+12 filas seleccionadas.
+
+SQL> 
+SQL> PROMPT === 2. OBJETOS INVALIDOS ===
+=== 2. OBJETOS INVALIDOS ===
+SQL> 
+SQL> SELECT OBJECT_NAME, OBJECT_TYPE, STATUS
+  2  FROM DBA_OBJECTS
+  3  WHERE OWNER = 'TECHSTORE'
+  4  AND STATUS = 'INVALID';
+
+ninguna fila seleccionada
+
+SQL> 
+SQL> PROMPT === 3. RESTRICCIONES DE FRAGMENTACION ===
+=== 3. RESTRICCIONES DE FRAGMENTACION ===
+SQL> 
+SQL> SELECT TABLE_NAME, CONSTRAINT_NAME,
+  2         STATUS, VALIDATED
+  3  FROM DBA_CONSTRAINTS
+  4  WHERE OWNER = 'TECHSTORE'
+  5  AND CONSTRAINT_NAME IN (
+  6      'CK_CLIENTES_NODO1',
+  7      'CK_EMPLEADOS_NODO1',
+  8      'CK_INVENTARIO_NODO1',
+  9      'CK_VENTAS_NODO1',
+ 10      'CK_DETALLE_NODO1',
+ 11      'CK_TRANSFERENCIAS_NODO1'
+ 12  )
+ 13  ORDER BY TABLE_NAME;
+
+TABLE_NAME                     CONSTRAINT_NAME                     STATUS          VALIDATED                                                                                                            
+------------------------------ ----------------------------------- --------------- -------------                                                                                                        
+CLIENTES                       CK_CLIENTES_NODO1                   ENABLED         VALIDATED                                                                                                            
+DETALLE_VENTA                  CK_DETALLE_NODO1                    ENABLED         VALIDATED                                                                                                            
+EMPLEADOS                      CK_EMPLEADOS_NODO1                  ENABLED         VALIDATED                                                                                                            
+INVENTARIO                     CK_INVENTARIO_NODO1                 ENABLED         VALIDATED                                                                                                            
+TRANSFERENCIAS                 CK_TRANSFERENCIAS_NODO1             ENABLED         VALIDATED                                                                                                            
+VENTAS                         CK_VENTAS_NODO1                     ENABLED         VALIDATED                                                                                                            
+
+6 filas seleccionadas.
+
+SQL> 
+SQL> PROMPT === 4. TRIGGERS DE REPLICACION ===
+=== 4. TRIGGERS DE REPLICACION ===
+SQL> 
+SQL> SELECT TRIGGER_NAME, TABLE_NAME, STATUS
+  2  FROM DBA_TRIGGERS
+  3  WHERE OWNER = 'TECHSTORE'
+  4  ORDER BY TRIGGER_NAME;
+
+TRIGGER_NAME                        TABLE_NAME                     STATUS                                                                                                                               
+----------------------------------- ------------------------------ ---------------                                                                                                                      
+TRG_REPL_CATEGORIAS                 CATEGORIAS                     ENABLED                                                                                                                              
+TRG_REPL_PRODUCTOS                  PRODUCTOS                      ENABLED                                                                                                                              
+TRG_REPL_PROVEEDORES                PROVEEDORES                    ENABLED                                                                                                                              
+TRG_REPL_SUCURSALES                 SUCURSALES                     ENABLED                                                                                                                              
+
+SQL> 
+SQL> PROMPT === 5. TAREA PROGRAMADA ===
+=== 5. TAREA PROGRAMADA ===
+SQL> 
+SQL> SELECT JOB_NAME, ENABLED, STATE
+  2  FROM DBA_SCHEDULER_JOBS
+  3  WHERE OWNER = 'TECHSTORE';
+
+JOB_NAME                            ENABL STATE                                                                                                                                                         
+----------------------------------- ----- ---------------                                                                                                                                               
+JOB_REPLICACION_NODO1               FALSE DISABLED                                                                                                                                                      
+
+SQL> 
+SQL> PROMPT === 6. PERMISOS DISTRIBUIDOS ===
+=== 6. PERMISOS DISTRIBUIDOS ===
+SQL> 
+SQL> SELECT GRANTEE, TABLE_NAME, PRIVILEGE
+  2  FROM DBA_TAB_PRIVS
+  3  WHERE OWNER = 'TECHSTORE'
+  4  AND GRANTEE = 'DBLINK_USER'
+  5  ORDER BY TABLE_NAME, PRIVILEGE;
+
+GRANTEE              TABLE_NAME                     PRIVILEGE                                                                                                                                           
+-------------------- ------------------------------ ---------------                                                                                                                                     
+DBLINK_USER          ACTUALIZARCALIFICACION         EXECUTE                                                                                                                                             
+DBLINK_USER          ALUMNOS                        DELETE                                                                                                                                              
+DBLINK_USER          ALUMNOS                        INSERT                                                                                                                                              
+DBLINK_USER          ALUMNOS                        SELECT                                                                                                                                              
+DBLINK_USER          ALUMNOS                        UPDATE                                                                                                                                              
+DBLINK_USER          CLIENTES                       DELETE                                                                                                                                              
+DBLINK_USER          CLIENTES                       INSERT                                                                                                                                              
+DBLINK_USER          CLIENTES                       SELECT                                                                                                                                              
+DBLINK_USER          CLIENTES                       UPDATE                                                                                                                                              
+DBLINK_USER          CONSULTARALUMNOS               EXECUTE                                                                                                                                             
+DBLINK_USER          DETALLE_VENTA                  SELECT                                                                                                                                              
+DBLINK_USER          ELIMINARALUMNO                 EXECUTE                                                                                                                                             
+DBLINK_USER          EVALUARALUMNO                  EXECUTE                                                                                                                                             
+DBLINK_USER          INSERTARALUMNO                 EXECUTE                                                                                                                                             
+DBLINK_USER          PRODUCTOS                      SELECT                                                                                                                                              
+DBLINK_USER          PRUEBA_NODO1                   DELETE                                                                                                                                              
+DBLINK_USER          PRUEBA_NODO1                   INSERT                                                                                                                                              
+DBLINK_USER          PRUEBA_NODO1                   SELECT                                                                                                                                              
+DBLINK_USER          PRUEBA_NODO1                   UPDATE                                                                                                                                              
+DBLINK_USER          REGISTRARALUMNO                EXECUTE                                                                                                                                             
+DBLINK_USER          REGISTRARALUMNOVALIDADO        EXECUTE                                                                                                                                             
+DBLINK_USER          SP_CONFIRMAR_RESOLUCION        EXECUTE                                                                                                                                             
+DBLINK_USER          SP_PRUEBA_ACTUALIZAR           EXECUTE                                                                                                                                             
+DBLINK_USER          SP_PRUEBA_CONSULTAR            EXECUTE                                                                                                                                             
+DBLINK_USER          SP_PRUEBA_ELIMINAR             EXECUTE                                                                                                                                             
+DBLINK_USER          SP_PRUEBA_INSERTAR             EXECUTE                                                                                                                                             
+DBLINK_USER          SP_RECIBIR_REPLICACION         EXECUTE                                                                                                                                             
+DBLINK_USER          V_CLIENTES_CONTACTO            SELECT                                                                                                                                              
+DBLINK_USER          V_CLIENTES_IDENTIDAD           SELECT                                                                                                                                              
+DBLINK_USER          VENTAS                         SELECT                                                                                                                                              
+DBLINK_USER          VW_INVENTARIO_DETALLADO        SELECT                                                                                                                                              
+DBLINK_USER          VW_RESUMEN_VENTAS              SELECT                                                                                                                                              
+DBLINK_USER          VW_VENTAS_DETALLADAS           SELECT                                                                                                                                              
+DBLINK_USER          VW_VENTAS_POR_PRODUCTO         SELECT                                                                                                                                              
+
+34 filas seleccionadas.
+
+SQL> 
+SQL> PROMPT === 7. DATABASE LINKS ===
+=== 7. DATABASE LINKS ===
+SQL> 
+SQL> SELECT OWNER, DB_LINK, USERNAME, HOST
+  2  FROM DBA_DB_LINKS
+  3  WHERE OWNER = 'TECHSTORE';
+
+OWNER                                                                                                                                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------                                                                        
+DB_LINK                                                                                                                                                                                                 
+--------------------------------------------------------------------------------------------------------------------------------                                                                        
+USERNAME                                                                                                                                                                                                
+--------------------------------------------------------------------------------------------------------------------------------                                                                        
+HOST                                                                                                                                                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TECHSTORE                                                                                                                                                                                               
+LINK_NODE3                                                                                                                                                                                              
+DBLINK_USER                                                                                                                                                                                             
+//100.101.199.81:1521/orclpdb1                                                                                                                                                                          
+                                                                                                                                                                                                        
+TECHSTORE                                                                                                                                                                                               
+LINK_NODE2                                                                                                                                                                                              
+DBLINK_USER                                                                                                                                                                                             
+(DESCRIPTION=                                                                                                                                                                                           
+(ADDRESS=(PROTOCOL=TCP)(HOST=100.68.106.3)(PORT=1521))                                                                                                                                                  
+(CONNECT_DATA=(SERVICE_NAME=freepdb1)))                                                                                                                                                                 
+                                                                                                                                                                                                        
+
+SQL> 
+SQL> PROMPT === 8. ESTADO DE LAS COLAS ===
+=== 8. ESTADO DE LAS COLAS ===
+SQL> 
+SQL> SELECT 'COLA_REPLICACION' AS TABLA, COUNT(*) AS REGISTROS
+  2  FROM TECHSTORE.COLA_REPLICACION
+  3  UNION ALL
+  4  SELECT 'CONTROL_REPLICACION', COUNT(*)
+  5  FROM TECHSTORE.CONTROL_REPLICACION
+  6  UNION ALL
+  7  SELECT 'BITACORA_REPLICACION', COUNT(*)
+  8  FROM TECHSTORE.BITACORA_REPLICACION
+  9  UNION ALL
+ 10  SELECT 'CONFLICTOS_REPLICACION', COUNT(*)
+ 11  FROM TECHSTORE.CONFLICTOS_REPLICACION;
+
+TABLA                   REGISTROS                                                                                                                                                                       
+---------------------- ----------                                                                                                                                                                       
+COLA_REPLICACION                0                                                                                                                                                                       
+CONTROL_REPLICACION             0                                                                                                                                                                       
+BITACORA_REPLICACION            0                                                                                                                                                                       
+CONFLICTOS_REPLICACION          0                                                                                                                                                                       
+
+SQL> 
+SQL> SPOOL OFF
