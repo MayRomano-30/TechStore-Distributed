@@ -1,0 +1,40 @@
+# Respaldos de Oracle
+*.dmp
+*.dmp.gz
+
+# Credenciales y configuraciones privadas
+.env
+.env.*
+*.pem
+*.key
+credentials.txt
+passwords.txt
+tnsnames.ora
+sqlnet.ora
+listener.ora
+
+# Archivos temporales
+*.bak
+*.tmp
+*.log
+*.swp
+
+# Archivos de maquinas virtuales
+*.vdi
+*.vmdk
+*.vbox
+*.vbox-prev
+*.ova
+*.ovf
+
+# Archivos comprimidos
+*.zip
+*.tar.gz
+
+# Archivos del sistema operativo
+Thumbs.db
+.DS_Store
+
+# Configuraciones locales de editores
+.vscode/
+.idea/
