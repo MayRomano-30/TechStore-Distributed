@@ -82,6 +82,13 @@ El repositorio documenta la implementación existente. No constituye un instalad
 
 Repositorio privado de uso académico. No se incluyen deliberadamente contraseñas ni respaldos privados de la base de datos.
 
+## ## Documentación técnica
+
+La documentación técnica describe el proceso completo de desarrollo de TechStore Distributed, desde la creación y configuración de las máquinas virtuales hasta la implementación, validación y auditoría final de la base de datos distribuida.
+
+Incluye la configuración de Oracle Database 26ai, Tailscale, Database Links, fragmentación, replicación automática, resolución de conflictos, optimización de consultas, procedimientos almacenados y respaldos.
+
+[Consultar documentación técnica completa (PDF)](Documentacion/Documentacion_Tecnica.pdf)
 ---
 
 **TechStore Distributed | Proyecto académico 2026**
