@@ -88,7 +88,7 @@ La documentación técnica describe el proceso completo de desarrollo de TechSto
 
 Incluye la configuración de Oracle Database 26ai, Tailscale, Database Links, fragmentación, replicación automática, resolución de conflictos, optimización de consultas, procedimientos almacenados y respaldos.
 
-[Consultar documentación técnica completa (PDF)](Documentacion/Documentacion_Tecnica.pdf)
+[Consultar documentación técnica completa (PDF)](Documentacion/TechStore_Documentacion_Tecnica.pdf)
 ---
 
 **TechStore Distributed | Proyecto académico 2026**
